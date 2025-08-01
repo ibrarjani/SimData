@@ -1,0 +1,306 @@
+<meta name='viewport' content='width=device-width, initial-scale=1'/><meta name='viewport' content='width=device-width, initial-scale=1'/>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IBRAR SIM DATABASE</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+
+<style>
+:root {
+    --primary-red: #d32f2f;
+    --bg-color: #2c2f33;
+    --text-color: #e0e0e0;
+}
+
+body {
+    font-family: 'Poppins', sans-serif;
+    background-color: var(--bg-color);
+    color: var(--text-color);
+    margin: 0;
+    padding: 20px;
+}
+
+.container {
+    max-width: 1080px;
+    margin: auto;
+}
+
+.header {
+    text-align: center;
+    font-size: 2.2em;
+    font-weight: bold;
+    margin-bottom: 10px;
+    color: var(--primary-red);
+}
+
+.timestamp {
+    text-align: center;
+    font-size: 0.9em;
+    color: #bbb;
+    margin-bottom: 15px;
+}
+
+.card {
+    background: var(--bg-color);
+    padding: 15px;
+    border-radius: 15px;
+    box-shadow: 6px 6px 12px #1f2123, -6px -6px 12px #383c40;
+    margin-bottom: 20px;
+}
+
+#query {
+    width: 100%;
+    padding: 12px;
+    font-size: 1em;
+    border-radius: 8px;
+    border: none;
+    margin-bottom: 10px;
+    outline: none;
+}
+
+/* Stylish Buttons */
+.btn {
+    width: 100%;
+    padding: 10px;
+    font-size: 0.95em;
+    font-weight: bold;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    margin-bottom: 6px;
+    transition: all 0.25s ease-in-out;
+}
+
+.search-btn {
+    background: linear-gradient(45deg, #1976d2, #42a5f5);
+}
+.search-btn:hover {
+    transform: scale(1.07) translateY(-2px);
+    box-shadow: 0 4px 12px rgba(25, 118, 210, 0.5);
+}
+
+.cnic-btn {
+    background: linear-gradient(45deg, #2e7d32, #66bb6a);
+}
+.cnic-btn:hover {
+    transform: scale(1.07) translateY(-2px);
+    box-shadow: 0 4px 12px rgba(46, 125, 50, 0.5);
+}
+
+.save-btn {
+    background: linear-gradient(45deg, #ff9800, #ffb74d);
+    width: auto;
+    padding: 6px 12px;
+    font-size: 0.85em;
+}
+.save-btn:hover {
+    transform: scale(1.05);
+    box-shadow: 0 3px 10px rgba(255, 152, 0, 0.5);
+}
+
+/* Red Table */
+.results-table {
+    width: 100%;
+    border-collapse: collapse;
+    background: white;
+    border-radius: 8px;
+    overflow: hidden;
+}
+.results-table th {
+    background: var(--primary-red);
+    color: white;
+    padding: 10px;
+    text-align: left;
+}
+.results-table td {
+    padding: 8px;
+    border-bottom: 1px solid #ddd;
+    color: black;
+}
+.results-table tr:hover {
+    background: #fde0e0;
+}
+
+.hidden {
+    display: none;
+}
+
+/* WhatsApp Button */
+.whatsapp-btn {
+    display: inline-block;
+    background: #25D366;
+    color: white;
+    font-size: 16px;
+    font-weight: bold;
+    padding: 10px 18px;
+    border-radius: 50px;
+    text-decoration: none;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.2);
+    transition: 0.3s;
+}
+.whatsapp-btn i {
+    margin-right: 8px;
+}
+.whatsapp-btn:hover {
+    background: #1ebe5d;
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header">IBRAR SIM DATABASE</div>
+
+    <div class="card">
+        <input type="text" id="query" placeholder="Enter Mobile or CNIC e.g. 030000XXXXX">
+        <button class="btn search-btn" onclick="searchData()">Search <i class="fa fa-search"></i></button>
+        <button class="btn cnic-btn" onclick="cnicSearch()">CNIC Search <i class="fa fa-id-card"></i></button>
+    </div>
+
+    <p id="noData" class="hidden"></p>
+
+    <!-- Save Image Button -->
+    <div id="saveBtnContainer" class="hidden" style="text-align:right; margin-bottom:8px;">
+        <button class="btn save-btn" onclick="saveImage()">Save Image Data</button>
+    </div>
+
+    <!-- Capture Area -->
+    <div id="captureArea">
+        <div id="timestamp" class="timestamp hidden"></div>
+        <table class="results-table hidden" id="resultsTable">
+            <thead>
+                <tr>
+                    <th>Mobile</th>
+                    <th>Name</th>
+                    <th>CNIC</th>
+                    <th>Address</th>
+                </tr>
+            </thead>
+            <tbody id="resultsBody"></tbody>
+        </table>
+    </div>
+</div>
+
+<!-- WhatsApp Button Always Visible -->
+<div style="margin-top: 20px; text-align: center;">
+    <a href="https://wa.me/923014985136" target="_blank" class="whatsapp-btn">
+        <i class="fab fa-whatsapp"></i> Chat on WhatsApp
+    </a>
+</div>
+
+<script>
+function getCurrentTimestamp() {
+    const now = new Date();
+    const date = String(now.getDate()).padStart(2, '0');
+    const month = String(now.getMonth() + 1).padStart(2, '0');
+    const year = now.getFullYear();
+    const hours = String(now.getHours()).padStart(2, '0');
+    const minutes = String(now.getMinutes()).padStart(2, '0');
+    const seconds = String(now.getSeconds()).padStart(2, '0');
+    return `${date}-${month}-${year} ${hours}:${minutes}:${seconds}`;
+}
+
+function searchData() {
+    const query = document.getElementById("query").value.trim();
+    const url = `https://pakdatabase.site/api/search.php?username=Kami&password=123456&search_term=${encodeURIComponent(query)}`;
+    const resultsTable = document.getElementById("resultsTable");
+    const resultsBody = document.getElementById("resultsBody");
+    const noData = document.getElementById("noData");
+    const timestampEl = document.getElementById("timestamp");
+    const saveBtn = document.getElementById("saveBtnContainer");
+
+    resultsBody.innerHTML = '';
+    resultsTable.classList.add("hidden");
+    noData.classList.remove("hidden");
+    noData.textContent = 'Searching...';
+    timestampEl.classList.add("hidden");
+    saveBtn.classList.add("hidden");
+
+    if (!query) {
+        noData.textContent = '⚠️ Please enter a valid number or CNIC';
+        return;
+    }
+
+    fetch(url)
+        .then(res => res.json())
+        .then(data => {
+            let rows = '';
+            const numbers = new Set();
+            for (const network in data) {
+                const records = data[network];
+                if (Array.isArray(records)) {
+                    records.forEach(entry => {
+                        const mobile = entry.Mobile || entry.SUB_NO || '';
+                        if (!mobile || numbers.has(mobile)) return;
+                        numbers.add(mobile);
+                        const name = entry.Name || entry.NAME || 'N/A';
+                        const cnic = entry.CNIC || entry.NIC || 'N/A';
+                        const address = entry.Address || entry.ADDRESS || 'N/A';
+                        rows += `
+                        <tr>
+                            <td>${mobile}</td>
+                            <td>${name}</td>
+                            <td>${cnic}</td>
+                            <td>${address}</td>
+                        </tr>`;
+                    });
+                }
+            }
+
+            if (rows) {
+                resultsBody.innerHTML = rows;
+                resultsTable.classList.remove("hidden");
+                noData.classList.add("hidden");
+
+                timestampEl.textContent = getCurrentTimestamp();
+                timestampEl.classList.remove("hidden");
+
+                saveBtn.classList.remove("hidden");
+
+            } else {
+                noData.innerHTML = `
+                اس نمبر کا فریش فرنچائز والا ڈیٹا لینا پڑے گا جس کی فیس 500 روپے ہے۔
+                <br> فرنچائز سے اس نمبر کی ڈیٹیل لینے کےلئے ایڈمن کے واٹس ایپ نمبر پر رابطہ کریں۔
+                <br><a href="https://wa.me/923014985136" target="_blank">03014985136 واٹس ایپ</a>`;
+            }
+        })
+        .catch(err => {
+            console.error("API error:", err);
+            noData.textContent = '⚠️ API response failed. Try again.';
+        });
+}
+
+function cnicSearch() {
+    const firstCnicCell = document.querySelector("#resultsBody tr td:nth-child(3)");
+    if (firstCnicCell) {
+        const cnicValue = firstCnicCell.textContent.trim();
+        if (cnicValue && cnicValue !== 'N/A') {
+            document.getElementById("query").value = cnicValue;
+            searchData();
+        } else {
+            alert("CNIC not found in results.");
+        }
+    } else {
+        alert("Please search a number first to get CNIC.");
+    }
+}
+
+function saveImage() {
+    html2canvas(document.querySelector("#captureArea"), {
+        scale: 2,
+        useCORS: true
+    }).then(canvas => {
+        const link = document.createElement("a");
+        link.download = `data_${Date.now()}.png`;
+        link.href = canvas.toDataURL("image/png");
+        link.click();
+    });
+}
+</script>
+
+</body>
+</html>
